@@ -18,6 +18,7 @@ import { ClobClient, OrderType, Side } from "@polymarket/clob-client-v2";
 import { createWalletClient, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { polygon } from "viem/chains";
+import { buildL2ClientOptions } from "./builderConfig.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
@@ -272,17 +273,12 @@ async function buildClobClient() {
           signer: walletClient,
         }).createOrDeriveApiKey();
 
-  const opts = {
+  const opts = buildL2ClientOptions({
     host: CLOB_HOST,
     chain: CHAIN_ID,
     signer: walletClient,
     creds,
-    throwOnError: true,
-  };
-  if (process.env.FUNDER_ADDRESS) {
-    opts.funder = process.env.FUNDER_ADDRESS;
-    opts.signatureType = Number(process.env.SIGNATURE_TYPE || "1");
-  }
+  });
 
   return new ClobClient(opts);
 }
